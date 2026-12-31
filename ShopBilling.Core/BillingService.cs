@@ -4,26 +4,30 @@ public class BillingService
 {
     public decimal GetSubtotal(List<CartItem> items)
     {
+        ArgumentNullException.ThrowIfNull(items);
+
         decimal subtotal = 0;
-        for (int i = 1; i < items.Count; i++)
+        foreach (CartItem item in items)
         {
-            subtotal += items[i].Price * items[i].Quantity;
+            subtotal += item.Price * item.Quantity;
         }
+
         return subtotal;
     }
 
     public decimal GetDiscount(decimal subtotal, string? coupon)
     {
-        if (coupon.ToUpper() == "SAVE10" && subtotal > 1000)
+        if (string.Equals(coupon?.Trim(), "SAVE10", StringComparison.OrdinalIgnoreCase) && subtotal >= 1000)
         {
-            return subtotal * (10 / 100);
+            return subtotal * 0.10m;
         }
+
         return 0;
     }
 
     public decimal GetTotal(decimal subtotal, decimal discount)
     {
-        decimal gst = subtotal * 0.18m;
+        decimal gst = (subtotal - discount) * 0.18m;
         return subtotal - discount + gst;
     }
 }
